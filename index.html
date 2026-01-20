@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Standing Waves & Doppler Effect</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 { color: #667eea; margin-bottom: 10px; text-align: center; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 1.1em; }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: bold;
+            color: #666;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover { background: #dee2e6; }
+        .tab.active { background: #667eea; color: white; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .stage {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 3px solid #667eea;
+        }
+        
+        .stage h2 { color: #667eea; margin-bottom: 20px; }
+        
+        .info-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box h3 { color: #856404; margin-bottom: 10px; }
+        .info-box p { color: #856404; line-height: 1.8; margin-bottom: 10px; }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            justify-content: center;
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .control-group label {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .control-group input[type="range"] {
+            width: 200px;
+        }
+        
+        .value-display {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        button:hover { background: #5568d3; }
+        
+        .equation-box {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 1.3em;
+            text-align: center;
+        }
+        
+        canvas {
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            background: #1a1a2e;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .blank {
+            display: inline-block;
+            min-width: 100px;
+            padding: 5px 10px;
+            margin: 0 5px;
+            border-bottom: 2px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            color: #667eea;
+            background: #f0f0f0;
+        }
+        
+        .blank:hover { background: #e0e0e0; }
+        .blank.revealed {
+            color: #155724;
+            background: #d4edda;
+            border-radius: 5px;
+        }
+        
+        .cloze-text {
+            font-size: 1.15em;
+            line-height: 2;
+            color: #333;
+        }
+        
+        .mcq-question {
+            background: white;
+            border: 3px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .mcq-question h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .mcq-option {
+            padding: 12px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .mcq-option:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+        }
+        
+        .mcq-option.selected {
+            background: #e7f3ff;
+            border-color: #2196F3;
+        }
+        
+        .mcq-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .mcq-option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+        
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+        
+        .data-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .data-table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌊 Standing Waves & Doppler Effect</h1>
+        <p class="subtitle">From Melde's resonant string to moving wave sources</p>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('preamble')">Preamble</button>
+            <button class="tab" onclick="showTab('superposition')">Wave Superposition</button>
+            <button class="tab" onclick="showTab('melde')">Melde's Experiment</button>
+            <button class="tab" onclick="showTab('pipes')">Pipes & Tubes</button>
+            <button class="tab" onclick="showTab('harmonics')">Harmonics & Resonance</button>
+            <button class="tab" onclick="showTab('doppler')">Doppler Effect</button>
+            <button class="tab" onclick="showTab('cloze')">Cloze Activities</button>
+            <button class="tab" onclick="showTab('mcq')">Multiple Choice</button>
+        </div>
+        
+        <!-- PREAMBLE TAB -->
+        <div id="preamble" class="tab-content active">
+            <div class="stage">
+                <h2>💡 Understanding Wave Superposition</h2>
+                
+                <div class="info-box">
+                    <h3>What Are Standing Waves?</h3>
+                    <p><strong>Standing waves</strong> form when two waves of the same frequency and amplitude travel in opposite directions and interfere.</p>
+                    <p>Unlike traveling waves that move energy through space, standing waves appear "stationary" with fixed points of zero displacement (<strong>nodes</strong>) and maximum displacement (<strong>antinodes</strong>).</p>
+                </div>
+                
+                <div class="info-box" style="background: #e7f3ff; border-color: #2196F3;">
+                    <h3 style="color: #0d47a1;">Nodes vs Antinodes</h3>
+                    <p style="color: #0d47a1;"><strong>Nodes:</strong> Points that remain stationary (zero displacement at all times)</p>
+                    <p style="color: #0d47a1;"><strong>Antinodes:</strong> Points of maximum oscillation amplitude</p>
+                    <p style="color: #0d47a1;">Distance between adjacent nodes = λ/2</p>
+                    <p style="color: #0d47a1;">Distance between node and adjacent antinode = λ/4</p>
+                </div>
+                
+                <div class="stage">
+                    <h3>Wave Speed and Properties</h3>
+                    
+                    <div class="equation-box">
+                        v = fλ
+                    </div>
+                    
+                    <p style="text-align: center; margin: 15px 0;">Where:</p>
+                    <ul style="max-width: 600px; margin: 0 auto; line-height: 1.8;">
+                        <li><strong>v</strong> = wave speed (m/s)</li>
+                        <li><strong>f</strong> = frequency (Hz)</li>
+                        <li><strong>λ</strong> = wavelength (m)</li>
+                    </ul>
+                    
+                    <div class="info-box" style="background: #e7f3ff; border-color: #2196F3; margin-top: 20px;">
+                        <h3 style="color: #0d47a1;">For Waves on Strings</h3>
+                        <div class="equation-box" style="border-color: #2196F3;">
+                            v = √(T/μ)
+                        </div>
+                        <p style="color: #0d47a1;"><strong>T</strong> = tension (N)</p>
+                        <p style="color: #0d47a1;"><strong>μ</strong> = linear mass density (kg/m)</p>
+                    </div>
+                </div>
+                
+                <div class="stage">
+                    <h3>Superposition Principle</h3>
+                    
+                    <div class="info-box">
+                        <h3>The Fundamental Rule</h3>
+                        <p>When two or more waves meet at a point, the <strong>resultant displacement</strong> is the <strong>algebraic sum</strong> of the individual displacements.</p>
+                    </div>
+                    
+                    <div class="equation-box">
+                        y_total = y₁ + y₂ + y₃ + ...
+                    </div>
+                    
+                    <div class="info-box" style="background: #d4edda; border-color: #28a745;">
+                        <h3 style="color: #155724;">Constructive Interference</h3>
+                        <p style="color: #155724;">Waves in phase (crests align) → Amplitudes ADD</p>
+                        <p style="color: #155724;">Result: LARGER amplitude</p>
+                    </div>
+                    
+                    <div class="info-box" style="background: #f8d7da; border-color: #dc3545;">
+                        <h3 style="color: #721c24;">Destructive Interference</h3>
+                        <p style="color: #721c24;">Waves out of phase (crest meets trough) → Amplitudes CANCEL</p>
+                        <p style="color: #721c24;">Result: SMALLER or ZERO amplitude</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>🎻 Applications in Real World</h2>
+                
+                <div class="info-box" style="background: #d4edda; border-color: #28a745;">
+                    <h3 style="color: #155724;">Musical Instruments</h3>
+                    <p style="color: #155724;"><strong>Strings:</strong> Guitar, violin, piano - standing waves on vibrating strings</p>
+                    <p style="color: #155724;"><strong>Wind instruments:</strong> Flute, organ pipes - standing waves in air columns</p>
+                    <p style="color: #155724;"><strong>Drums:</strong> Standing waves on 2D membranes</p>
+                </div>
+                
+                <div class="info-box">
+                    <h3>Energy in Standing Waves</h3>
+                    <p><strong>Critical distinction:</strong> Standing waves do NOT transfer energy from one place to another.</p>
+                    <p>Energy remains <strong>localized</strong> between nodes, oscillating between kinetic and potential forms.</p>
+                    <p>This differs from traveling waves which continuously transport energy in the direction of propagation.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- WAVE SUPERPOSITION TAB -->
+        <div id="superposition" class="tab-content">
+            <div class="stage">
+                <h2>🌊 Wave Superposition: Creating Standing Waves</h2>
+                
+                <div class="info-box">
+                    <h3>The Principle of Superposition</h3>
+                    <p>When two waves meet, the <strong>resultant displacement</strong> at any point is the <strong>algebraic sum</strong> of the individual displacements.</p>
+                    <p>Standing waves form when two identical waves travel in <strong>opposite directions</strong>.</p>
+                </div>
+                
+                <div class="stage" style="background: white;">
+                    <h3>The Mathematics</h3>
+                    
+                    <div class="equation-box">
+                        Wave 1 (→): y₁ = A sin(kx - ωt)
+                    </div>
+                    
+                    <div class="equation-box">
+                        Wave 2 (←): y₂ = A sin(kx + ωt + φ)
+                    </div>
+                    
+                    <div class="equation-box">
+                        Superposition: y = y₁ + y₂
+                    </div>
+                    
+                    <div class="info-box" style="background: #e7f3ff; border-color: #2196F3; margin-top: 20px;">
+                        <h3 style="color: #0d47a1;">When φ = 0° (Perfect Standing Wave)</h3>
+                        <div class="equation-box" style="border-color: #2196F3;">
+                            y = 2A sin(kx) cos(ωt)
+                        </div>
+                        <p style="color: #0d47a1;"><strong>sin(kx)</strong> term → determines node/antinode positions (spatial)</p>
+                        <p style="color: #0d47a1;"><strong>cos(ωt)</strong> term → all points oscillate in phase (temporal)</p>
+                        <p style="color: #0d47a1;"><strong>Nodes occur where:</strong> sin(kx) = 0 → kx = nπ → x = nλ/2</p>
+                        <p style="color: #0d47a1;"><strong>Antinodes occur where:</strong> sin(kx) = ±1 → kx = (n+½)π → x = (n+½)λ/2</p>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Amplitude:</label>
+                        <input type="range" id="amplitude-slider" min="20" max="80" value="40" oninput="updateWaveSuperposition()">
+                        <div class="value-display" id="amplitude-display">40</div>
+                    </div>
+                    <div class="control-group">
+                        <label>Phase Difference φ (°):</label>
+                        <input type="range" id="phase-slider-main" min="0" max="360" value="0" oninput="updateWaveSuperposition()">
+                        <div class="value-display" id="phase-display-main">0°</div>
+                    </div>
+                    <button onclick="toggleWaveAnimation()">Start/Stop Animation</button>
+                </div>
+                
+                <canvas id="wave-superposition-canvas" width="900" height="600"></canvas>
+                
+                <div style="background: #fff3cd; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <p style="color: #856404; font-size: 1.1em; margin-bottom: 10px;"><strong>Legend:</strong></p>
+                    <p style="color: #856404;"><strong>Blue wave (top):</strong> Traveling right → y₁ = A sin(kx - ωt)</p>
+                    <p style="color: #856404;"><strong>Red wave (middle):</strong> Traveling left ← y₂ = A sin(kx + ωt + φ)</p>
+                    <p style="color: #856404;"><strong>Green wave (bottom):</strong> Superposition → y = y₁ + y₂</p>
+                </div>
+                
+                <div class="info-box" style="background: #d4edda; border-color: #28a745; margin-top: 20px;">
+                    <h3 style="color: #155724;">Key Observations</h3>
+                    <p style="color: #155724;"><strong>φ = 0° or 360°:</strong> Perfect standing wave! Fixed nodes appear at specific positions.</p>
+                    <p style="color: #155724;"><strong>φ = 180°:</strong> Destructive interference - waves cancel completely (y = 0 everywhere).</p>
+                    <p style="color: #155724;"><strong>0° < φ < 180°:</strong> Partial standing wave with traveling wave component.</p>
+                    <p style="color: #155724;"><strong>Nodes (N):</strong> Points of zero displacement at all times</p>
+                    <p style="color: #155724;"><strong>Antinodes (A):</strong> Points of maximum displacement</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PIPES TAB -->
+        <div id="pipes" class="tab-content">
+            <div class="stage">
+                <h2>🎺 Standing Waves in Pipes and Tubes</h2>
+                
+                <div class="info-box">
+                    <h3>Boundary Conditions Matter!</h3>
+                    <p><strong>Closed end:</strong> Air cannot move → Node (pressure antinode)</p>
+                    <p><strong>Open end:</strong> Pressure equals atmospheric → Antinode (pressure node)</p>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Pipe Type:</label>
+                        <select id="pipe-type" onchange="updatePipe()" style="padding: 8px; border: 2px solid #667eea; border-radius: 5px;">
+                            <option value="closed-one">Closed One End</option>
+                            <option value="open-both">Open Both Ends</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label>Harmonic:</label>
+                        <input type="range" id="pipe-harmonic" min="1" max="7" value="1" oninput="updatePipe()">
+                        <div class="value-display" id="pipe-harmonic-display">1</div>
+                    </div>
+                    <button onclick="togglePipeAnimation()">Start/Stop Animation</button>
+                </div>
+                
+                <canvas id="pipe-canvas" width="900" height="500"></canvas>
+                
+                <div id="pipe-info" style="background: #e7f3ff; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <p style="color: #0d47a1;" id="pipe-type-info"></p>
+                    <p style="color: #0d47a1;" id="pipe-wavelength-info"></p>
+                    <p style="color: #0d47a1;" id="pipe-frequency-info"></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MELDE'S EXPERIMENT TAB -->
+        <div id="melde" class="tab-content">
+            <div class="stage">
+                <h2>⚡ Melde's Experiment: Resonant String Apparatus</h2>
+                
+                <div class="info-box">
+                    <h3>The Setup</h3>
+                    <p>A string of length <strong>L</strong> with linear mass density <strong>μ</strong> (g/m)</p>
+                    <p><strong>Left end:</strong> Attached to vibrating tuning fork (driving frequency f)</p>
+                    <p><strong>Right end:</strong> Hanging mass provides tension <strong>T</strong> (Newtons)</p>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Harmonic (n):</label>
+                        <input type="range" id="harmonic-slider" min="1" max="6" value="3" oninput="updateMelde()">
+                        <div class="value-display" id="harmonic-display">3</div>
+                    </div>
+                    <div class="control-group">
+                        <label>Tension (N):</label>
+                        <input type="range" id="tension-slider" min="5" max="50" value="25" oninput="updateMelde()">
+                        <div class="value-display" id="tension-display">25</div>
+                    </div>
+                    <div class="control-group">
+                        <label>μ (g/m):</label>
+                        <input type="range" id="mu-slider" min="0.5" max="3" step="0.1" value="1.0" oninput="updateMelde()">
+                        <div class="value-display" id="mu-display">1.0</div>
+                    </div>
+                    <button onclick="toggleAnimation()">Start/Stop</button>
+                </div>
+                
+                <canvas id="melde-canvas" width="900" height="400"></canvas>
+                
+                <div id="melde-info" style="background: #e7f3ff; padding: 20px; border-radius: 10px; margin-top: 20px;">
+                    <p style="color: #0d47a1; font-size: 1.1em;"><strong>Current State:</strong></p>
+                    <p style="color: #0d47a1;" id="velocity-info"></p>
+                    <p style="color: #0d47a1;" id="freq-info"></p>
+                    <p style="color: #0d47a1;" id="wavelength-info"></p>
+                </div>
+                
+                <div class="stage" style="background: white; margin-top: 20px;">
+                    <h3>Wave Velocity and Frequency</h3>
+                    <div class="equation-box">
+                        v = √(T/μ)
+                    </div>
+                    <p style="text-align: center; margin: 10px 0;">Fundamental frequency:</p>
+                    <div class="equation-box">
+                        f₀ = v/(2L) = (1/2L)√(T/μ)
+                    </div>
+                    <p style="text-align: center; margin: 10px 0;">n-th harmonic:</p>
+                    <div class="equation-box">
+                        fₙ = n·f₀ = (n/2L)√(T/μ)
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- HARMONICS TAB -->
+        <div id="harmonics" class="tab-content">
+            <div class="stage">
+                <h2>🎼 Harmonics in Strings and Tubes</h2>
+                
+                <div class="info-box">
+                    <h3>Boundary Conditions Determine Harmonics</h3>
+                    <p><strong>Fixed end:</strong> Must be a node (zero displacement)</p>
+                    <p><strong>Open end:</strong> Must be an antinode (maximum displacement)</p>
+                    <p><strong>Closed end:</strong> Must be a node</p>
+                </div>
+                
+                <h3>String Harmonics (Both Ends Fixed)</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Harmonic</th>
+                        <th>Length (L)</th>
+                        <th>Wavelength (λ)</th>
+                        <th>Frequency (f)</th>
+                    </tr>
+                    <tr>
+                        <td>1st (Fundamental)</td>
+                        <td>L</td>
+                        <td>2L</td>
+                        <td>c/(2L)</td>
+                    </tr>
+                    <tr>
+                        <td>2nd</td>
+                        <td>L</td>
+                        <td>L</td>
+                        <td>c/L</td>
+                    </tr>
+                    <tr>
+                        <td>3rd</td>
+                        <td>L</td>
+                        <td>2L/3</td>
+                        <td>3c/(2L)</td>
+                    </tr>
+                    <tr>
+                        <td>4th</td>
+                        <td>L</td>
+                        <td>L/2</td>
+                        <td>2c/L</td>
+                    </tr>
+                </table>
+                
+                <div class="info-box" style="background: #e7f3ff; border-color: #2196F3;">
+                    <h3 style="color: #0d47a1;">Pattern for Fixed-Fixed String</h3>
+                    <p style="color: #0d47a1;"><strong>Condition:</strong> L = n(λ/2) where n = 1, 2, 3, ...</p>
+                    <p style="color: #0d47a1;"><strong>All harmonics present!</strong> f₁, f₂, f₃, f₄, ...</p>
+                </div>
+                
+                <h3 style="margin-top: 30px;">Tube Closed at One End</h3>
+                <table class="data-table">
+                    <tr>
+                        <th>Harmonic</th>
+                        <th>Wavelength (λ)</th>
+                        <th>Frequency (f)</th>
+                    </tr>
+                    <tr>
+                        <td>1st (Fundamental)</td>
+                        <td>4L</td>
+                        <td>c/(4L)</td>
+                    </tr>
+                    <tr>
+                        <td>3rd</td>
+                        <td>4L/3</td>
+                        <td>3c/(4L)</td>
+                    </tr>
+                    <tr>
+                        <td>5th</td>
+                        <td>4L/5</td>
+                        <td>5c/(4L)</td>
+                    </tr>
+                    <tr>
+                        <td>7th</td>
+                        <td>4L/7</td>
+                        <td>7c/(4L)</td>
+                    </tr>
+                </table>
+                
+                <div class="info-box" style="background: #fff3cd; border-color: #ffc107;">
+                    <h3 style="color: #856404;">Closed One End Pattern</h3>
+                    <p style="color: #856404;"><strong>Condition:</strong> L = (2n-1)(λ/4) where n = 1, 2, 3, ...</p>
+                    <p style="color: #856404;"><strong>Only ODD harmonics!</strong> f₁, f₃, f₅, f₇, ...</p>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>📊 Resonance and Natural Frequency</h2>
+                
+                <div class="equation-box">
+                    f₀ = (1/2π)√(spring term / inertial term)
+                </div>
+                
+                <div class="info-box">
+                    <h3>Examples of Resonance</h3>
+                    <p><strong>Mass-spring system:</strong> f₀ = (1/2π)√(k/m)</p>
+                    <p><strong>Simple pendulum:</strong> f₀ = (1/2π)√(g/L)</p>
+                    <p><strong>String:</strong> f₀ = (1/2L)√(T/μ)</p>
+                </div>
+                
+                <div class="info-box" style="background: #d4edda; border-color: #28a745;">
+                    <h3 style="color: #155724;">Resonance Occurs When...</h3>
+                    <p style="color: #155724;">An <strong>external driving frequency</strong> matches the <strong>natural frequency</strong> of the system</p>
+                    <p style="color: #155724;">Result: <strong>Maximum energy transfer</strong> and large amplitude oscillations</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DOPPLER TAB -->
+        <div id="doppler" class="tab-content">
+            <div class="stage">
+                <h2>🚗 The Doppler Effect</h2>
+                
+                <div class="info-box">
+                    <h3>Definition</h3>
+                    <p>The <strong>Doppler effect</strong> is the change in observed frequency and wavelength of a wave due to relative motion between the source and observer.</p>
+                </div>
+                
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Source Velocity (m/s):</label>
+                        <input type="range" id="source-velocity" min="-50" max="50" value="10" oninput="updateDoppler()">
+                        <div class="value-display" id="source-v-display">10</div>
+                    </div>
+                    <div class="control-group">
+                        <label>Observer Velocity (m/s):</label>
+                        <input type="range" id="observer-velocity" min="-50" max="50" value="0" oninput="updateDoppler()">
+                        <div class="value-display" id="observer-v-display">0</div>
+                    </div>
+                    <button onclick="toggleDoppler()">Start/Stop</button>
+                </div>
+                
+                <canvas id="doppler-canvas" width="900" height="500"></canvas>
+                
+                <div id="doppler-info" style="background: #e7f3ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <p style="color: #0d47a1; font-size: 1.1em;"><strong>Doppler Information:</strong></p>
+                    <p style="color: #0d47a1;" id="doppler-wavelength"></p>
+                    <p style="color: #0d47a1;" id="doppler-frequency"></p>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>📐 Doppler Formulas</h2>
+                
+                <h3>Moving Source, Stationary Observer</h3>
+                <div class="equation-box">
+                    λ_app = (v - u_s)/f
+                </div>
+                <p style="text-align: center; margin: 10px 0;">where u_s is source velocity (positive = toward observer)</p>
+                
+                <h3 style="margin-top: 30px;">Stationary Source, Moving Observer</h3>
+                <div class="equation-box">
+                    f_app = (v + u_o)/λ
+                </div>
+                <p style="text-align: center; margin: 10px 0;">where u_o is observer velocity (positive = toward source)</p>
+                
+                <h3 style="margin-top: 30px;">General Case (Both Moving)</h3>
+                <div class="equation-box">
+                    f_app = f × (v ± u_o)/(v ∓ u_s)
+                </div>
+                
+                <div class="info-box" style="background: #fff3cd; border-color: #ffc107;">
+                    <h3 style="color: #856404;">Sign Convention</h3>
+                    <p style="color: #856404;"><strong>Top sign (±):</strong> + if observer moving toward source, - if away</p>
+                    <p style="color: #856404;"><strong>Bottom sign (∓):</strong> - if source moving toward observer, + if away</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- CLOZE TAB -->
+        <div id="cloze" class="tab-content">
+            <div class="stage">
+                <h2>📝 Cloze Activity 1: Standing Waves</h2>
+                
+                <div style="background: #e7f3ff; padding: 25px; border-radius: 10px;">
+                    <p class="cloze-text">
+                        Standing waves form by the <span class="blank" onclick="revealBlank(this)" data-answer="superposition">______</span> of two waves traveling in 
+                        <span class="blank" onclick="revealBlank(this)" data-answer="opposite">______</span> directions with the same frequency and amplitude.
+                        Points of zero displacement are called <span class="blank" onclick="revealBlank(this)" data-answer="nodes">______</span>, while points of maximum 
+                        displacement are called <span class="blank" onclick="revealBlank(this)" data-answer="antinodes">______</span>. The distance between adjacent nodes 
+                        is <span class="blank" onclick="revealBlank(this)" data-answer="λ/2">______</span>. Unlike traveling waves, standing waves do not 
+                        <span class="blank" onclick="revealBlank(this)" data-answer="transfer">______</span> energy.
+                    </p>
+                    <button onclick="revealAllBlanks()" style="margin-top: 20px;">Reveal All</button>
+                    <button onclick="resetBlanks()">Reset</button>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>📝 Cloze Activity 2: Melde's Experiment</h2>
+                
+                <div style="background: #e7f3ff; padding: 25px; border-radius: 10px;">
+                    <p class="cloze-text">
+                        In Melde's experiment, a string of length L has tension <span class="blank" onclick="revealBlank(this)" data-answer="T">______</span> and 
+                        linear mass density <span class="blank" onclick="revealBlank(this)" data-answer="μ">______</span>. The wave velocity is given by 
+                        v = √(<span class="blank" onclick="revealBlank(this)" data-answer="T/μ">______</span>). The fundamental frequency is 
+                        f₀ = <span class="blank" onclick="revealBlank(this)" data-answer="v/(2L)">______</span>. When the driving frequency matches an integer multiple 
+                        of f₀, <span class="blank" onclick="revealBlank(this)" data-answer="resonance">______</span> occurs and standing waves form.
+                    </p>
+                    <button onclick="revealAllBlanks()" style="margin-top: 20px;">Reveal All</button>
+                    <button onclick="resetBlanks()">Reset</button>
+                </div>
+            </div>
+            
+            <div class="stage">
+                <h2>📝 Cloze Activity 3: Doppler Effect</h2>
+                
+                <div style="background: #e7f3ff; padding: 25px; border-radius: 10px;">
+                    <p class="cloze-text">
+                        The Doppler effect is the change in observed <span class="blank" onclick="revealBlank(this)" data-answer="frequency">______</span> and 
+                        <span class="blank" onclick="revealBlank(this)" data-answer="wavelength">______</span> due to relative motion between source and observer.
+                        When the source moves toward a stationary observer, the wavelength <span class="blank" onclick="revealBlank(this)" data-answer="decreases">______</span> 
+                        and the frequency <span class="blank" onclick="revealBlank(this)" data-answer="increases">______</span>. The general formula for apparent frequency 
+                        is f_app = f × (<span class="blank" onclick="revealBlank(this)" data-answer="v±u_o">______</span>)/(<span class="blank" onclick="revealBlank(this)" data-answer="v∓u_s">______</span>).
+                    </p>
+                    <button onclick="revealAllBlanks()" style="margin-top: 20px;">Reveal All</button>
+                    <button onclick="resetBlanks()">Reset</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MCQ TAB -->
+        <div id="mcq" class="tab-content">
+            <div class="mcq-question">
+                <h3>Question 1: A string fixed at both ends has length L = 1.2 m. What is the wavelength of the 3rd harmonic?</h3>
+                <div class="mcq-option" onclick="checkAnswer(1, 'A', this)">A) 2.4 m</div>
+                <div class="mcq-option" onclick="checkAnswer(1, 'B', this)">B) 1.2 m</div>
+                <div class="mcq-option" onclick="checkAnswer(1, 'C', this)">C) 0.8 m</div>
+                <div class="mcq-option" onclick="checkAnswer(1, 'D', this)">D) 0.4 m</div>
+                <div id="feedback-1" class="feedback"></div>
+            </div>
+            
+            <div class="mcq-question">
+                <h3>Question 2: A tube closed at one end supports standing waves. Which harmonics are present?</h3>
+                <div class="mcq-option" onclick="checkAnswer(2, 'A', this)">A) All harmonics (1, 2, 3, 4, ...)</div>
+                <div class="mcq-option" onclick="checkAnswer(2, 'B', this)">B) Only odd harmonics (1, 3, 5, 7, ...)</div>
+                <div class="mcq-option" onclick="checkAnswer(2, 'C', this)">C) Only even harmonics (2, 4, 6, 8, ...)</div>
+                <div class="mcq-option" onclick="checkAnswer(2, 'D', this)">D) Only prime harmonics</div>
+                <div id="feedback-2" class="feedback"></div>
+            </div>
+            
+            <div class="mcq-question">
+                <h3>Question 3: An ambulance siren has frequency 1000 Hz. It moves toward you at 20 m/s (speed of sound = 340 m/s). What frequency do you hear?</h3>
+                <div class="mcq-option" onclick="checkAnswer(3, 'A', this)">A) 980 Hz</div>
+                <div class="mcq-option" onclick="checkAnswer(3, 'B', this)">B) 1020 Hz</div>
+                <div class="mcq-option" onclick="checkAnswer(3, 'C', this)">C) 1063 Hz</div>
+                <div class="mcq-option" onclick="checkAnswer(3, 'D', this)">D) 1100 Hz</div>
+                <div id="feedback-3" class="feedback"></div>
+            </div>
+            
+            <div class="mcq-question">
+                <h3>Question 4: In a standing wave, adjacent nodal regions oscillate:</h3>
+                <div class="mcq-option" onclick="checkAnswer(4, 'A', this)">A) In phase</div>
+                <div class="mcq-option" onclick="checkAnswer(4, 'B', this)">B) 180° out of phase</div>
+                <div class="mcq-option" onclick="checkAnswer(4, 'C', this)">C) 90° out of phase</div>
+                <div class="mcq-option" onclick="checkAnswer(4, 'D', this)">D) Independently</div>
+                <div id="feedback-4" class="feedback"></div>
+            </div>
+            
+            <div class="mcq-question">
+                <h3>Question 5: Resonance in a mass-spring system occurs when:</h3>
+                <div class="mcq-option" onclick="checkAnswer(5, 'A', this)">A) The driving frequency equals the natural frequency</div>
+                <div class="mcq-option" onclick="checkAnswer(5, 'B', this)">B) The amplitude is maximum</div>
+                <div class="mcq-option" onclick="checkAnswer(5, 'C', this)">C) The spring constant increases</div>
+                <div class="mcq-option" onclick="checkAnswer(5, 'D', this)">D) Damping is present</div>
+                <div id="feedback-5" class="feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function showTab(name) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(name).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Wave Superposition Visualization
+        let waveAnimating = false;
+        let waveTime = 0;
+        
+        function updateWaveSuperposition() {
+            const phase = parseFloat(document.getElementById('phase-slider-main').value);
+            const amplitude = parseFloat(document.getElementById('amplitude-slider').value);
+            document.getElementById('phase-display-main').textContent = phase + '°';
+            document.getElementById('amplitude-display').textContent = amplitude;
+            drawWaveSuperposition();
+        }
+        
+        function drawWaveSuperposition() {
+            const canvas = document.getElementById('wave-superposition-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(0, 0, width, height);
+            
+            const phase = parseFloat(document.getElementById('phase-slider-main').value) * Math.PI / 180;
+            const A = parseFloat(document.getElementById('amplitude-slider').value); // Adjustable amplitude
+            const k = 2 * Math.PI / 200; // wave number
+            const omega = 0.1; // angular frequency
+            
+            const y1Offset = height / 6;
+            const y2Offset = height / 2;
+            const y3Offset = 5 * height / 6;
+            
+            // Draw wave 1 (traveling right) - BLUE
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let x = 0; x < width; x += 2) {
+                const y = A * Math.sin(k * x - omega * waveTime);
+                if (x === 0) ctx.moveTo(x, y1Offset - y);
+                else ctx.lineTo(x, y1Offset - y);
+            }
+            ctx.stroke();
+            
+            ctx.fillStyle = '#60a5fa';
+            ctx.font = '14px Arial';
+            ctx.fillText('Wave 1 (→)', 10, y1Offset - A - 10);
+            
+            // Draw wave 2 (traveling left) - RED
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for (let x = 0; x < width; x += 2) {
+                const y = A * Math.sin(k * x + omega * waveTime + phase);
+                if (x === 0) ctx.moveTo(x, y2Offset - y);
+                else ctx.lineTo(x, y2Offset - y);
+            }
+            ctx.stroke();
+            
+            ctx.fillStyle = '#f87171';
+            ctx.fillText('Wave 2 (←)', 10, y2Offset - A - 10);
+            
+            // Draw superposition - GREEN
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            for (let x = 0; x < width; x += 2) {
+                const y1 = A * Math.sin(k * x - omega * waveTime);
+                const y2 = A * Math.sin(k * x + omega * waveTime + phase);
+                const y = y1 + y2;
+                if (x === 0) ctx.moveTo(x, y3Offset - y);
+                else ctx.lineTo(x, y3Offset - y);
+            }
+            ctx.stroke();
+            
+            ctx.fillStyle = '#34d399';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('Superposition (Sum)', 10, y3Offset - 2*A - 10);
+            
+            // Draw center lines
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(0, y1Offset);
+            ctx.lineTo(width, y1Offset);
+            ctx.moveTo(0, y2Offset);
+            ctx.lineTo(width, y2Offset);
+            ctx.moveTo(0, y3Offset);
+            ctx.lineTo(width, y3Offset);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        
+        function toggleWaveAnimation() {
+            waveAnimating = !waveAnimating;
+            if (waveAnimating) animateWaves();
+        }
+        
+        function animateWaves() {
+            if (!waveAnimating) return;
+            waveTime += 1;
+            drawWaveSuperposition();
+            requestAnimationFrame(animateWaves);
+        }
+        
+        // Pipe Standing Waves Visualization
+        let pipeAnimating = false;
+        let pipeTime = 0;
+        
+        function updatePipe() {
+            const type = document.getElementById('pipe-type').value;
+            const n = parseInt(document.getElementById('pipe-harmonic').value);
+            document.getElementById('pipe-harmonic-display').textContent = n;
+            
+            const L = 2.0; // meters
+            const c = 340; // m/s
+            
+            let harmonic, lambda, freq;
+            if (type === 'closed-one') {
+                harmonic = 2 * n - 1; // Only odd harmonics
+                lambda = 4 * L / harmonic;
+                freq = harmonic * c / (4 * L);
+                document.getElementById('pipe-type-info').textContent = `Closed One End - Harmonic ${harmonic} (only odd harmonics)`;
+            } else {
+                harmonic = n;
+                lambda = 2 * L / harmonic;
+                freq = harmonic * c / (2 * L);
+                document.getElementById('pipe-type-info').textContent = `Open Both Ends - Harmonic ${harmonic} (all harmonics)`;
+            }
+            
+            document.getElementById('pipe-wavelength-info').textContent = `Wavelength: λ = ${lambda.toFixed(3)} m`;
+            document.getElementById('pipe-frequency-info').textContent = `Frequency: f = ${freq.toFixed(1)} Hz`;
+            
+            drawPipe();
+        }
+        
+        function drawPipe() {
+            const canvas = document.getElementById('pipe-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerY = height / 2;
+            
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(0, 0, width, height);
+            
+            const type = document.getElementById('pipe-type').value;
+            const n = parseInt(document.getElementById('pipe-harmonic').value);
+            const harmonic = type === 'closed-one' ? (2 * n - 1) : n;
+            
+            const pipeStart = 100;
+            const pipeEnd = width - 100;
+            const pipeLength = pipeEnd - pipeStart;
+            const pipeWidth = 100;
+            
+            // Draw pipe
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(pipeStart, centerY - pipeWidth / 2, pipeLength, pipeWidth);
+            
+            // Draw end caps
+            if (type === 'closed-one') {
+                // Closed left end
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(pipeStart - 5, centerY - pipeWidth / 2, 10, pipeWidth);
+                
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('CLOSED', pipeStart, centerY + pipeWidth / 2 + 25);
+                ctx.fillText('OPEN', pipeEnd, centerY + pipeWidth / 2 + 25);
+            } else {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('OPEN', pipeStart, centerY + pipeWidth / 2 + 25);
+                ctx.fillText('OPEN', pipeEnd, centerY + pipeWidth / 2 + 25);
+            }
+            
+            // Draw standing wave
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            
+            const A = 40;
+            for (let x = pipeStart; x <= pipeEnd; x += 2) {
+                const xi = (x - pipeStart) / pipeLength;
+                let y;
+                if (type === 'closed-one') {
+                    y = centerY + A * Math.sin(harmonic * Math.PI * xi / 2) * Math.cos(pipeTime);
+                } else {
+                    y = centerY + A * Math.sin(harmonic * Math.PI * xi) * Math.cos(pipeTime);
+                }
+                if (x === pipeStart) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            
+            // Mark nodes and antinodes
+            ctx.fillStyle = '#fbbf24';
+            if (type === 'closed-one') {
+                for (let i = 0; i <= harmonic; i += 2) {
+                    const x = pipeStart + (i / harmonic) * pipeLength * 2;
+                    if (x <= pipeEnd) {
+                        ctx.beginPath();
+                        ctx.arc(x, centerY, 6, 0, 2 * Math.PI);
+                        ctx.fill();
+                        ctx.fillStyle = '#fbbf24';
+                        ctx.font = '10px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('N', x, centerY - 15);
+                        ctx.fillStyle = '#fbbf24';
+                    }
+                }
+            } else {
+                for (let i = 0; i <= harmonic; i++) {
+                    const x = pipeStart + (i / harmonic) * pipeLength;
+                    ctx.beginPath();
+                    ctx.arc(x, centerY, 6, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '10px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('N', x, centerY - 15);
+                    ctx.fillStyle = '#fbbf24';
+                }
+            }
+        }
+        
+        function togglePipeAnimation() {
+            pipeAnimating = !pipeAnimating;
+            if (pipeAnimating) animatePipe();
+        }
+        
+        function animatePipe() {
+            if (!pipeAnimating) return;
+            pipeTime += 0.1;
+            drawPipe();
+            requestAnimationFrame(animatePipe);
+        }
+        
+        // Melde's Experiment Visualization
+        let meldeAnimating = false;
+        let meldeTime = 0;
+        
+        function updateMelde() {
+            const n = parseInt(document.getElementById('harmonic-slider').value);
+            const T = parseFloat(document.getElementById('tension-slider').value);
+            const mu = parseFloat(document.getElementById('mu-slider').value);
+            
+            document.getElementById('harmonic-display').textContent = n;
+            document.getElementById('tension-display').textContent = T;
+            document.getElementById('mu-display').textContent = mu.toFixed(1);
+            
+            const L = 2.0; // meters
+            const v = Math.sqrt(T / mu);
+            const f0 = v / (2 * L);
+            const fn = n * f0;
+            const lambda = 2 * L / n;
+            
+            document.getElementById('velocity-info').textContent = `Wave velocity: v = ${v.toFixed(2)} m/s`;
+            document.getElementById('freq-info').textContent = `Harmonic frequency: f${n} = ${fn.toFixed(2)} Hz`;
+            document.getElementById('wavelength-info').textContent = `Wavelength: λ = ${lambda.toFixed(2)} m`;
+            
+            drawMelde();
+        }
+        
+        function drawMelde() {
+            const canvas = document.getElementById('melde-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const n = parseInt(document.getElementById('harmonic-slider').value);
+            
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(0, 0, width, height);
+            
+            const stringStart = 80;
+            const stringEnd = width - 80;
+            const stringLength = stringEnd - stringStart;
+            const centerY = height / 2;
+            
+            // Draw string with standing wave
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            
+            const A = 60; // amplitude
+            for (let x = stringStart; x <= stringEnd; x += 2) {
+                const xi = (x - stringStart) / stringLength;
+                const y = centerY + A * Math.sin(n * Math.PI * xi) * Math.cos(meldeTime);
+                if (x === stringStart) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            
+            // Draw driver (left)
+            ctx.fillStyle = '#3b82f6';
+            ctx.beginPath();
+            ctx.arc(stringStart, centerY, 15, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Driver', stringStart, centerY + 35);
+            
+            // Draw load (right)
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(stringEnd - 15, centerY + 40, 30, 40);
+            
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillText('Load', stringEnd, centerY + 95);
+            
+            // Draw nodes
+            ctx.fillStyle = '#fbbf24';
+            for (let i = 0; i <= n; i++) {
+                const x = stringStart + (i / n) * stringLength;
+                ctx.beginPath();
+                ctx.arc(x, centerY, 5, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.font = '10px Arial';
+                ctx.fillText('N', x, centerY - 15);
+            }
+            
+            // Info text
+            ctx.fillStyle = '#60a5fa';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Harmonic n = ${n} | ${n+1} Nodes | ${n} Antinodes`, width/2, 30);
+        }
+        
+        function toggleAnimation() {
+            meldeAnimating = !meldeAnimating;
+            if (meldeAnimating) animateMelde();
+        }
+        
+        function animateMelde() {
+            if (!meldeAnimating) return;
+            meldeTime += 0.1;
+            drawMelde();
+            requestAnimationFrame(animateMelde);
+        }
+        
+        // Doppler Effect Visualization
+        let dopplerAnimating = false;
+        let dopplerTime = 0;
+        let waves = [];
+        let waveEmitCounter = 0;
+        
+        function updateDoppler() {
+            const vs = parseFloat(document.getElementById('source-velocity').value);
+            const vo = parseFloat(document.getElementById('observer-velocity').value);
+            
+            document.getElementById('source-v-display').textContent = vs;
+            document.getElementById('observer-v-display').textContent = vo;
+            
+            const v = 340; // speed of sound
+            const f = 1000; // Hz
+            const lambda0 = v / f;
+            
+            // Apparent wavelength and frequency
+            const lambda_app = (v - vs) / f;
+            const f_app = f * (v + vo) / (v - vs);
+            
+            document.getElementById('doppler-wavelength').textContent = `Apparent wavelength: λ = ${lambda_app.toFixed(3)} m (${vs > 0 ? 'compressed' : vs < 0 ? 'expanded' : 'normal'})`;
+            document.getElementById('doppler-frequency').textContent = `Apparent frequency: f = ${f_app.toFixed(1)} Hz`;
+        }
+        
+        function drawDoppler() {
+            const canvas = document.getElementById('doppler-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerY = height / 2;
+            
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(0, 0, width, height);
+            
+            const vs = parseFloat(document.getElementById('source-velocity').value);
+            const vo = parseFloat(document.getElementById('observer-velocity').value);
+            
+            // Scale down source velocity for visualization
+            const sourceX = 200 + vs * dopplerTime * 0.2;
+            const observerX = 700 + vo * dopplerTime * 0.2;
+            
+            // Draw concentric wave circles
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 2;
+            
+            waves.forEach((wave, index) => {
+                ctx.globalAlpha = 1 - (wave.r / 400); // Fade as they expand
+                ctx.beginPath();
+                ctx.arc(wave.x, centerY, wave.r, 0, 2 * Math.PI);
+                ctx.stroke();
+                
+                // Waves expand at speed of sound (scaled)
+                wave.r += 1.5;
+                // Wave center moves with source emission point
+                // (stays where it was emitted)
+            });
+            ctx.globalAlpha = 1;
+            
+            // Remove distant waves
+            waves = waves.filter(w => w.r < 450);
+            
+            // Emit new wave periodically (very slow)
+            waveEmitCounter++;
+            if (waveEmitCounter >= 30) { // Emit every 30 frames
+                waves.push({ x: sourceX, r: 5 });
+                waveEmitCounter = 0;
+            }
+            
+            // Draw source
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(sourceX, centerY, 20, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Source', sourceX, centerY + 40);
+            
+            // Draw velocity arrow if moving
+            if (Math.abs(vs) > 0.1) {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(sourceX, centerY - 35);
+                ctx.lineTo(sourceX + vs * 2, centerY - 35);
+                ctx.stroke();
+                
+                // Arrow head
+                const direction = vs > 0 ? 1 : -1;
+                ctx.beginPath();
+                ctx.moveTo(sourceX + vs * 2, centerY - 35);
+                ctx.lineTo(sourceX + vs * 2 - direction * 10, centerY - 40);
+                ctx.lineTo(sourceX + vs * 2 - direction * 10, centerY - 30);
+                ctx.closePath();
+                ctx.fillStyle = '#fbbf24';
+                ctx.fill();
+            }
+            
+            // Draw observer
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(observerX, centerY, 20, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.fillStyle = 'white';
+            ctx.fillText('Observer', observerX, centerY + 40);
+            
+            // Draw velocity arrow if moving
+            if (Math.abs(vo) > 0.1) {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(observerX, centerY - 35);
+                ctx.lineTo(observerX + vo * 2, centerY - 35);
+                ctx.stroke();
+                
+                // Arrow head
+                const direction = vo > 0 ? 1 : -1;
+                ctx.beginPath();
+                ctx.moveTo(observerX + vo * 2, centerY - 35);
+                ctx.lineTo(observerX + vo * 2 - direction * 10, centerY - 40);
+                ctx.lineTo(observerX + vo * 2 - direction * 10, centerY - 30);
+                ctx.closePath();
+                ctx.fillStyle = '#fbbf24';
+                ctx.fill();
+            }
+        }
+        
+        function toggleDoppler() {
+            dopplerAnimating = !dopplerAnimating;
+            if (dopplerAnimating) {
+                dopplerTime = 0;
+                waves = [];
+                waveEmitCounter = 0;
+                animateDoppler();
+            }
+        }
+        
+        function animateDoppler() {
+            if (!dopplerAnimating) return;
+            dopplerTime++;
+            drawDoppler();
+            requestAnimationFrame(animateDoppler);
+        }
+        
+        // Cloze activities
+        function revealBlank(element) {
+            if (element.classList.contains('revealed')) return;
+            element.textContent = element.dataset.answer;
+            element.classList.add('revealed');
+        }
+        
+        function revealAllBlanks() {
+            document.querySelectorAll('.blank:not(.revealed)').forEach(blank => {
+                blank.textContent = blank.dataset.answer;
+                blank.classList.add('revealed');
+            });
+        }
+        
+        function resetBlanks() {
+            document.querySelectorAll('.blank').forEach(blank => {
+                blank.classList.remove('revealed');
+                const answer = blank.dataset.answer;
+                blank.textContent = '_'.repeat(Math.min(answer.length, 12));
+            });
+        }
+        
+        // MCQ
+        const answers = {
+            1: 'C',
+            2: 'B',
+            3: 'C',
+            4: 'A',
+            5: 'A'
+        };
+        
+        function checkAnswer(qNum, choice, element) {
+            const correct = answers[qNum] === choice;
+            const feedback = document.getElementById(`feedback-${qNum}`);
+            
+            // Remove previous selections
+            element.parentElement.querySelectorAll('.mcq-option').forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            element.classList.add('selected');
+            
+            if (correct) {
+                element.classList.add('correct');
+                // Add checkmark to correct answer
+                if (!element.textContent.includes('✓')) {
+                    element.textContent = element.textContent + ' ✓';
+                }
+                feedback.className = 'feedback correct';
+                feedback.textContent = '✓ Correct!';
+                feedback.style.display = 'block';
+            } else {
+                element.classList.add('incorrect');
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = '✗ Incorrect. Try again!';
+                feedback.style.display = 'block';
+            }
+        }
+        
+        // Initialize
+        updateMelde();
+        updateDoppler();
+        updateWaveSuperposition();
+        updatePipe();
+        resetBlanks();
+    </script>
+</body>
+</html>
